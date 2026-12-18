@@ -708,7 +708,7 @@ export const TownshipCanvas = forwardRef<TownshipCanvasHandle, TownshipCanvasPro
           const totalZones = DRONE_WAYPOINTS.length;
 
           if (!prefersReducedMotion) {
-            drone.progress = (drone.progress + dt * 0.017) % 1;
+            drone.progress = (drone.progress + dt * 0.015) % 1;
           }
 
           const targetPos = drone.posCurve.getPointAt(drone.progress);
