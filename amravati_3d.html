@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Amravati 115 Acre Township 3D</title>
+<meta name="claude:search" content="Interactive 3D model of a 115 acre integrated township layout in Lucknow, laid out to match the approved plan. Rotate, zoom, click any block for its area, and toggle plotted housing by plot size, group housing towers, commercial, mixed use, public facilities, parks and roads. Resembles an architectural master plan scale model.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#dfe8dc;--panel:#fbfcfaee;--ink:#1d2b22;--mut:#566a5c;--line:#c5d2c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16221b;--panel:#1d2c23ee;--ink:#e6efe8;--mut:#9fb3a5;--line:#34493b}}
+:root[data-theme="dark"]{--bg:#16221b;--panel:#1d2c23ee;--ink:#e6efe8;--mut:#9fb3a5;--line:#34493b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.lab{position:absolute;font-size:11px;font-weight:600;color:#fff;background:#1d2b22cc;padding:2px 6px;border-radius:3px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
+#p{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top,0px));width:240px;max-height:calc(100% - 110px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13px}
+#p h1{font-size:15px;margin:0 0 2px;line-height:1.25}
+#p p{margin:0 0 8px;color:var(--mut);font-size:12px;line-height:1.4}
+#p label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+#p i{width:12px;height:12px;border-radius:2px;flex:none}
+#p small{margin-left:auto;color:var(--mut)}
+#p hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.sz{display:flex;align-items:center;gap:8px;padding:2px 0;font-size:12px;color:var(--mut)}
+#i{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;display:none;max-width:60%}
+#b{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#b button{font:inherit;font-size:12px;padding:7px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+#b button:focus-visible,#p input:focus-visible{outline:2px solid #3d8fc4;outline-offset:2px}
+#h{position:absolute;left:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));font-size:11px;color:var(--mut);max-width:260px;line-height:1.35}
+@media(max-width:560px){#p{width:190px;font-size:12px}#h{display:none}#i{max-width:90%;top:auto;bottom:60px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="labs"></div>
+<div id="p">
+<h1>Amravati Township, Lucknow</h1>
+<p>Bakkas &amp; Mastemau. 115 acre, net 110.07 acre. Kisi bhi block par click karo, uska area dikhega.</p>
+<div id="lg"></div><hr>
+<div class="sz"><i style="background:#f2e0b8"></i>Plot ~93 sq.m</div>
+<div class="sz"><i style="background:#e1bb80"></i>Plot ~116 to 167 sq.m</div>
+<div class="sz"><i style="background:#c98f5f"></i>Plot ~227 to 295 sq.m</div>
+</div>
+<div id="i"></div>
+<div id="b"><button id="v1">Aerial</button><button id="v2">Top view</button><button id="v3">Street level</button><button id="v4">Ghumao</button><button id="v5">Screenshot</button></div>
+<div id="h">Drag: ghumao. Scroll ya pinch: zoom. Right-drag: sarkao. Positions map se padhi gayi hain, lekin approximate hain.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const cv=document.getElementById('c');
+const RN=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+RN.shadowMap.enabled=true;RN.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,1,5000);
+S.add(new THREE.HemisphereLight(0xffffff,0x6b8a62,.8));
+const sun=new THREE.DirectionalLight(0xfff3dd,.8);sun.position.set(-300,550,450);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-650;sc.right=650;sc.top=500;sc.bottom=-500;sc.far=1600;S.add(sun);
+const cols={gh:'#9fb4c8',com:'#e08a2c',mix:'#8e6cb8',pub:'#d4506c',green:'#4f9a52',road:'#4a4f57',plots:'#e0bb80'};
+const names={plots:['Plotted residential','32.74 ac'],gh:['Group housing + EWS/LIG','19.11 ac'],com:['Commercial','7.50 ac'],mix:['Mixed use','6.73 ac'],pub:['Public / semi-public','11.00 ac'],green:['Parks, green belt','16.53 ac'],road:['Roads','16.46 ac']};
+const L={};Object.keys(names).forEach(k=>{L[k]=new THREE.Group();S.add(L[k])});
+const mc={};const mat=c=>mc[c]||(mc[c]=new THREE.MeshLambertMaterial({color:c}));
+const q=(x,y)=>[x-750,y-390];
+function box(l,x0,y0,x1,y1,h,c,y,info){const a=q(x0,y0),b=q(x1,y1);const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(b[0]-a[0]),h,Math.abs(b[1]-a[1])),mat(c));m.position.set((a[0]+b[0])/2,(y||0)+h/2,(a[1]+b[1])/2);m.castShadow=m.receiveShadow=true;if(info)m.userData.i=info;L[l].add(m);return m}
+const g=new THREE.Mesh(new THREE.PlaneGeometry(2400,1600),mat('#a9bd9a'));g.rotation.x=-Math.PI/2;g.position.y=-.2;g.receiveShadow=true;S.add(g);
+const LB=[];
+function lab(t,x,y,h){const e=document.createElement('div');e.className='lab';e.textContent=t;document.getElementById('labs').appendChild(e);const a=q(x,y);LB.push([e,new THREE.Vector3(a[0],h||30,a[1])])}
+// roads
+function seg(p1,p2,w,c,hh,yy,info){const a=q(...p1),b=q(...p2),dx=b[0]-a[0],dz=b[1]-a[1];const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(dx,dz),hh,w),mat(c));m.position.set((a[0]+b[0])/2,yy+hh/2,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(dz,dx);m.receiveShadow=true;if(info)m.userData.i=info;L.road.add(m)}
+function Rd(pts,w,name,showLab){const info=name+' ('+w+' m wide)';
+for(let i=0;i<pts.length-1;i++){seg(pts[i],pts[i+1],w,cols.road,.8,.2,info);if(w>=24)seg(pts[i],pts[i+1],1,'#eee6b0',.9,.2,info)}
+pts.slice(1,-1).forEach(p=>{const a=q(...p),c=new THREE.Mesh(new THREE.CylinderGeometry(w/2,w/2,.8,24),mat(cols.road));c.position.set(a[0],.6,a[1]);c.userData.i=info;L.road.add(c)});
+if(showLab)lab(name,(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2,8)}
+Rd([[255,482],[800,508],[870,440],[1245,432]],30,'30 m master plan road',1);
+Rd([[255,658],[880,695],[1000,640]],45,'45 m master plan road',1);
+Rd([[440,562],[800,570],[1210,582]],24,'24 m proposed road');
+Rd([[895,380],[895,690]],24,'24 m proposed road');
+Rd([[800,330],[800,505]],12,'12 m road');Rd([[500,95],[800,150],[800,330]],12,'12 m road');Rd([[262,470],[500,478],[800,505]],12,'12 m road');
+const ro=q(895,576),rc=new THREE.Mesh(new THREE.CylinderGeometry(30,30,.9,32),mat(cols.road));rc.position.set(ro[0],.65,ro[1]);rc.userData.i='Chowk (roundabout)';L.road.add(rc);
+const rg=new THREE.Mesh(new THREE.CylinderGeometry(11,11,1.4,24),mat('#6fb35e'));rg.position.set(ro[0],.9,ro[1]);L.green.add(rg);
+// plots
+const cls={A:{c:'#f2e0b8',w:7.6,d:12.2,s:'~93 sq.m'},B:{c:'#e1bb80',w:9.1,d:15.2,s:'~116 to 167 sq.m'},C:{c:'#c98f5f',w:12,d:21.3,s:'~227 to 295 sq.m'}};
+const pl={A:[],B:[],C:[]};
+function plots(x0,y0,x1,y1,k,nm){const a=q(x0,y0),b=q(x1,y1),p=cls[k];box('plots',x0,y0,x1,y1,.6,'#5b6068',.2,nm+' (plot size '+p.s+')');
+for(let z=a[1]+5;z+2*p.d<b[1];z+=2*p.d+9)for(let r=0;r<2;r++)for(let x=a[0]+5;x+p.w<b[0];x+=p.w+.6)pl[k].push([x+p.w/2,z+r*p.d+p.d/2])}
+plots(560,110,790,255,'A','Sector-4 plotted pocket');plots(520,260,770,395,'B','Sector-4 plotted pocket');plots(590,405,790,500,'B','Sector-3 plotted pocket');
+plots(270,490,430,545,'C','Sector-3 plotted pocket');plots(360,595,440,640,'A','Sector-2 plotted pocket');plots(445,590,545,645,'A','Sector-2 plotted pocket');
+const dm=new THREE.Object3D(),cc=new THREE.Color();
+Object.keys(pl).forEach(k=>{const p=cls[k],n=pl[k].length;if(!n)return;const im=new THREE.InstancedMesh(new THREE.BoxGeometry(p.w-.8,1,p.d-1.2),new THREE.MeshLambertMaterial({color:0xffffff}),n);
+pl[k].forEach((v,i)=>{const h=(k==='A'?6.4:9.6)+(i%3===0?3.2:0);dm.position.set(v[0],.8+h/2,v[1]);dm.scale.set(1,h,1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,cc.set(p.c).offsetHSL(0,0,((i*7)%5-2)*.012))});
+im.castShadow=true;im.userData.i='Residential plot '+p.s;L.plots.add(im)});
+// towers
+function gh(x0,y0,x1,y1,fl,name,c,layer){layer=layer||'gh';box(layer,x0,y0,x1,y1,1,'#8aa07e',.2,name);
+const w=x1-x0,d=y1-y0,n=Math.max(1,Math.floor(w/46)),m=Math.max(1,Math.floor(d/46));
+for(let i=0;i<n;i++)for(let j=0;j<m;j++){const cx=x0+(i+.5)*w/n,cy=y0+(j+.5)*d/m,f=fl+((i+j)%3-1)*2;box(layer,cx-11,cy-11,cx+11,cy+11,f*3.2,c||cols.gh,1.2,name+', approx. '+f+' floors')}}
+gh(905,445,1040,535,10,'Group Housing-2: 25,279 sq.m');gh(1050,450,1225,545,9,'Group Housing-3: 20,226 sq.m');
+gh(785,495,885,570,12,'Group Housing-1: 12,297 sq.m');gh(1130,395,1190,435,6,'Group Housing-4: 4,995 sq.m');
+gh(260,600,350,635,7,'Group Housing (EWS/LIG): 10,955 sq.m','#c0a9d6');
+// commercial, mixed
+box('com',1010,585,1220,665,20,cols.com,.2,'Commercial-1: 27,755 sq.m');box('com',1060,600,1180,640,18,'#f0a24a',20.2,'Commercial-1: 27,755 sq.m');
+box('mix',710,590,870,660,24,cols.mix,.2,'Mixed Use-1: 27,238 sq.m');box('mix',730,600,800,640,22,'#a98bd0',24.2,'Mixed Use-1: 27,238 sq.m');
+// public
+[[560,590,630,648,14,'Educational Facility-1'],[330,550,420,610,14,'Educational Facility-2: 9,073 sq.m'],[560,505,630,545,8,'Facility plot: 6,250 sq.m'],[520,418,580,452,12,'Health Centre-1: 4,005 sq.m'],[690,335,750,365,10,'Club / Community centre: 5,056 sq.m'],[655,575,688,600,6,'STP'],[490,420,515,440,8,'Police chowky'],[1010,505,1040,535,0,'']].forEach(a=>{if(a[4])box('pub',a[0],a[1],a[2],a[3],a[4],cols.pub,.2,a[5])});
+// parks
+const parks=[[790,445,880,490,'Open Space'],[345,548,425,575,'Open Space-38'],[640,508,740,548,'Open Space'],[1060,560,1240,572,'Green belt']];
+const tg=new THREE.InstancedMesh(new THREE.ConeGeometry(4,12,6),new THREE.MeshLambertMaterial({color:0xffffff}),500);let ti=0;
+parks.forEach(p=>{box('green',p[0],p[1],p[2],p[3],.5,'#7fb86a',.2,p[4]);const a=q(p[0],p[1]),b=q(p[2],p[3]),n=Math.min(40,Math.floor((b[0]-a[0])*(b[1]-a[1])/300)+3);
+for(let k=0;k<n&&ti<500;k++){dm.position.set(a[0]+4+Math.random()*(b[0]-a[0]-8),6.8,a[1]+3+Math.random()*(b[1]-a[1]-6));const s=.7+Math.random()*.7;dm.scale.set(s,s,s);dm.updateMatrix();tg.setMatrixAt(ti,dm.matrix);tg.setColorAt(ti++,cc.set(['#2f7a3a','#3f8f46','#4f9a52'][k%3]))}});
+tg.count=ti;tg.castShadow=true;tg.userData.i='Ped / green cover';L.green.add(tg);
+[['Group Housing-2',970,490,48],['Group Housing-3',1135,497,45],['Group Housing-1',835,532,50],['Commercial-1',1115,625,40],['Mixed Use-1',790,625,50],['EWS/LIG housing',305,617,30],['Edu. Facility-2',375,580,26],['Edu. Facility-1',595,619,24],['Health Centre',550,435,24],['Sector-4 pocket',675,185,22],['Sector-3 pocket',690,450,22],['Sector-2 pocket',495,618,20]].forEach(a=>lab(a[0],a[1],a[2],a[3]));
+// legend
+const lg=document.getElementById('lg');
+Object.keys(names).forEach(k=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox" checked><i style="background:'+cols[k]+'"></i>'+names[k][0]+'<small>'+names[k][1]+'</small>';l.firstChild.onchange=e=>{L[k].visible=e.target.checked};lg.appendChild(l)});
+const ll=document.createElement('label');ll.innerHTML='<input type="checkbox" checked>Naam dikhao';ll.firstChild.onchange=e=>{document.getElementById('labs').style.display=e.target.checked?'':'none'};lg.appendChild(ll);
+// camera
+let th=1.45,ph=1.0,rad=1100,spin=false;const T=new THREE.Vector3();
+function upd(){cam.position.set(T.x+rad*Math.sin(ph)*Math.cos(th),T.y+rad*Math.cos(ph),T.z+rad*Math.sin(ph)*Math.sin(th));cam.lookAt(T)}
+const ptr=new Map();let down=null;const RC=new THREE.Raycaster(),info=document.getElementById('i');
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,e);down=[e.clientX,e.clientY];spin=false});
+cv.addEventListener('pointerup',e=>{ptr.delete(e.pointerId);if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)pick(e);down=null});
+cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;
+if(ptr.size===2){const b=[...ptr.values()].find(p=>p.pointerId!==e.pointerId),d0=Math.hypot(o.clientX-b.clientX,o.clientY-b.clientY),d1=Math.hypot(e.clientX-b.clientX,e.clientY-b.clientY);rad=Math.min(2400,Math.max(60,rad*d0/d1));pan(dx/2,dy/2)}
+else if(e.buttons===2||e.shiftKey)pan(dx,dy);else{th-=dx*.006;ph=Math.min(1.5,Math.max(.12,ph-dy*.006))}
+ptr.set(e.pointerId,e)});
+function pan(dx,dy){const k=rad*.0015,sn=Math.sin(th),cs=Math.cos(th);T.x+=(-sn*dx-cs*dy)*k;T.z+=(cs*dx-sn*dy)*k}
+cv.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(2400,Math.max(60,rad*(1+e.deltaY*.001)))},{passive:false});
+function pick(e){const r=cv.getBoundingClientRect();RC.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
+const h=RC.intersectObjects(S.children.filter(o=>o.isGroup&&o.visible),true).find(x=>x.object.userData.i);
+if(h){info.textContent=h.object.userData.i;info.style.display='block'}else info.style.display='none'}
+const V={v1:[1.45,1.0,1100],v2:[1.5708,.14,1300],v3:[1.9,1.42,260]};
+['v1','v2','v3'].forEach(k=>document.getElementById(k).onclick=()=>{[th,ph,rad]=V[k];T.set(k==='v3'?-80:0,0,k==='v3'?90:0);spin=false});
+document.getElementById('v4').onclick=()=>{[th,ph,rad]=V.v1;T.set(0,0,0);spin=!spin};
+document.getElementById('v5').onclick=()=>{RN.render(S,cam);const a=document.createElement('a');a.download='amravati_3d.png';a.href=cv.toDataURL('image/png');a.click()};
+function fit(){const w=innerWidth,h=innerHeight;RN.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',fit);fit();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(){requestAnimationFrame(loop);if(spin&&!reduce)th+=.003;upd();RN.render(S,cam);
+const w=innerWidth,h=innerHeight,v=new THREE.Vector3();LB.forEach(a=>{v.copy(a[1]).project(cam);const ok=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;a[0].style.display=ok?'':'none';if(ok){a[0].style.left=(v.x*.5+.5)*w+'px';a[0].style.top=(-v.y*.5+.5)*h+'px'}})}
+loop();
+</script>
+</body>
+</html>
