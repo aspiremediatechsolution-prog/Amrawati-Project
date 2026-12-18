@@ -750,23 +750,23 @@ body {
 }
 
 .time-presets {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
-  justify-content: space-between;
 }
 
 .time-presets button {
-  flex: 1 1 auto;
   font-size: 11.5px;
   min-block-size: var(--target-size);
-  padding: 4px 8px;
+  padding: 4px 6px;
   border-radius: 6px;
+  text-align: center;
+  white-space: nowrap;
 }
 
-@container timebox (inline-size < 220px) {
-  .time-presets button {
-    flex: 1 1 45%;
+@container timebox (inline-size < 230px) {
+  .time-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1022,29 +1022,38 @@ body {
   }
 
   .camera-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     inline-size: 100%;
   }
 
   .camera-toolbar button {
-    flex: 1 1 auto;
-    min-inline-size: fit-content;
-    padding: 8px 10px;
-    font-size: 12px;
+    min-inline-size: 0;
+    padding: 6px 4px;
+    font-size: clamp(0.68rem, 0.64rem + 0.35vw, 0.78rem);
     text-align: center;
-    white-space: normal;
+    white-space: nowrap;
+  }
+
+  .camera-toolbar .btn-drone {
+    grid-column: 1 / -1;
+    font-weight: 600;
   }
 
   .drone-hud-actions {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 480px) and (max-width: 768px) {
+  .camera-toolbar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .drone-hud-actions button {
-    flex: 1 1 auto;
-    min-inline-size: fit-content;
+  .camera-toolbar .btn-drone {
+    grid-column: span 2;
   }
 }
 

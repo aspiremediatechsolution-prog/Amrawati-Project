@@ -25,6 +25,14 @@ export function CameraControls({
 }: CameraControlsProps) {
   return (
     <div className="camera-toolbar" role="toolbar" aria-label="Camera controls">
+      <button
+        type="button"
+        className="btn-drone"
+        aria-pressed={isDroneView}
+        onClick={onToggleDroneView}
+      >
+        Cinematic Drone
+      </button>
       {PRESET_ORDER.map((presetKey) => {
         const preset = CAMERA_PRESETS[presetKey];
         return (
@@ -37,9 +45,6 @@ export function CameraControls({
           </button>
         );
       })}
-      <button type="button" aria-pressed={isDroneView} onClick={onToggleDroneView}>
-        Cinematic Drone
-      </button>
       <button type="button" aria-pressed={isFirstPerson} onClick={onToggleFirstPerson}>
         Walk (FPP)
       </button>
